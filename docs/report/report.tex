@@ -1,0 +1,229 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\definecolor{accent}{RGB}{31,78,121}
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\dd}{\,\mathrm{d}}
+\graphicspath{{../../figures/}}
+
+\title{\textcolor{accent}{Electrostatics in a Finite Cylinder:\\A Fourier-Bessel Solution}}
+\author{Abolfazl Mokhtari\\Department of Physics, Sharif University of Technology}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report solves an axisymmetric electrostatic boundary-value problem in a
+finite cylinder. The two circular caps are held at a common potential while
+the cylindrical wall is grounded. Separation of variables produces an
+ordinary Bessel equation in the radial coordinate and hyperbolic functions in
+the axial coordinate. The potential is expanded using the positive zeros of
+$J_0$, differentiated analytically to obtain the electric field, and evaluated
+numerically with an explicit truncation. Particular attention is paid to the
+sign convention for induced surface charge and to the singular behavior at
+the discontinuous cap-wall junction.
+\end{abstract}
+
+\section{Boundary-value problem}
+
+Let the vacuum domain be
+\[
+\Omega=\{(r,\phi,z):0\le r<a,\ -b<z<b\}.
+\]
+The potential obeys Laplace's equation,
+\begin{equation}
+\frac{1}{r}\frac{\partial}{\partial r}
+\left(r\frac{\partial\Phi}{\partial r}\right)
++\frac{1}{r^2}\frac{\partial^2\Phi}{\partial\phi^2}
++\frac{\partial^2\Phi}{\partial z^2}=0,
+\end{equation}
+with boundary values
+\begin{equation}
+\Phi(r,\pm b)=V\quad(0\le r<a),
+\qquad
+\Phi(a,z)=0\quad(-b<z<b).
+\end{equation}
+The boundary prescription is discontinuous at $r=a$, $z=\pm b$. This ideal
+edge is excluded when discussing pointwise convergence or surface charge.
+
+\section{Separation of variables}
+
+Set $\Phi=R(r)\Theta(\phi)Z(z)$. After division by $R\Theta Z$, choose
+\[
+\frac{Z''}{Z}=k^2,
+\qquad
+\frac{\Theta''}{\Theta}=-\nu^2.
+\]
+The separated equations are
+\begin{align}
+Z''-k^2Z&=0,\\
+\Theta''+\nu^2\Theta&=0,\\
+R''+\frac{1}{r}R'+\left(k^2-\frac{\nu^2}{r^2}\right)R&=0.
+\end{align}
+The signs in the radial equation follow directly from the stated choice
+$Z''/Z=k^2$. The regular radial solution is $J_\nu(kr)$; $Y_\nu(kr)$ is
+excluded when the domain includes the axis.
+
+The boundary data are independent of $\phi$, so only $\nu=0$ is needed. They
+are also even in $z$, which selects $\cosh(kz)$. The grounded wall requires
+\[
+J_0(ka)=0.
+\]
+Let $\alpha_{0,n}$ denote the $n$th \emph{positive} zero of $J_0$, indexed
+from $n=1$. Then $k_n=\alpha_{0,n}/a$ and
+\begin{equation}
+\Phi(r,z)=\sum_{n=1}^{\infty}C_n
+J_0\!\left(\frac{\alpha_{0,n}r}{a}\right)
+\cosh\!\left(\frac{\alpha_{0,n}z}{a}\right).
+\end{equation}
+
+\section{Fourier-Bessel coefficients}
+
+At $z=b$, expand the constant $V$ in the $J_0$ basis. Orthogonality gives
+\begin{equation}
+\int_0^a rJ_0\!\left(\frac{\alpha_{0,n}r}{a}\right)
+J_0\!\left(\frac{\alpha_{0,m}r}{a}\right)\dd r
+=\frac{a^2}{2}J_1(\alpha_{0,n})^2\delta_{nm}.
+\end{equation}
+Using
+\[
+\int_0^a rJ_0\!\left(\frac{\alpha_{0,n}r}{a}\right)\dd r
+=\frac{a^2}{\alpha_{0,n}}J_1(\alpha_{0,n}),
+\]
+one obtains
+\begin{equation}
+C_n=\frac{2V}{\alpha_{0,n}J_1(\alpha_{0,n})
+\cosh(\alpha_{0,n}b/a)}.
+\end{equation}
+Therefore
+\begin{equation}
+\boxed{
+\Phi(r,z)=\sum_{n=1}^{\infty}
+\frac{2V}{\alpha_{0,n}J_1(\alpha_{0,n})}
+J_0\!\left(\frac{\alpha_{0,n}r}{a}\right)
+\frac{\cosh(\alpha_{0,n}z/a)}{\cosh(\alpha_{0,n}b/a)}.}
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{potential_cross_section.png}
+\caption{Truncated potential series and meridional electric-field lines for
+$a=b=V=1$. The visualization uses 60 positive zeros of $J_0$ and stops at
+$|z|=0.98b$ to avoid plotting the discontinuous boundary partial sum.}
+\end{figure}
+
+\section{Electric field}
+
+With $\vect E=-\nabla\Phi$ and no azimuthal component,
+\begin{align}
+E_r(r,z)&=\sum_{n=1}^{\infty}
+\frac{2V}{aJ_1(\alpha_{0,n})}
+J_1\!\left(\frac{\alpha_{0,n}r}{a}\right)
+\frac{\cosh(\alpha_{0,n}z/a)}{\cosh(\alpha_{0,n}b/a)},\\
+E_z(r,z)&=-\sum_{n=1}^{\infty}
+\frac{2V}{aJ_1(\alpha_{0,n})}
+J_0\!\left(\frac{\alpha_{0,n}r}{a}\right)
+\frac{\sinh(\alpha_{0,n}z/a)}{\cosh(\alpha_{0,n}b/a)}.
+\end{align}
+The relations $E_r(0,z)=0$, $E_r(r,-z)=E_r(r,z)$, and
+$E_z(r,-z)=-E_z(r,z)$ provide direct numerical checks.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.72\textwidth]{electric_field_3d.png}
+\caption{Normalized electric-field directions sampled inside the cylinder.
+Arrow length is fixed for visibility and does not encode field magnitude.}
+\end{figure}
+
+\section{Surface charge and normal orientation}
+
+For a conductor bounding the vacuum, define $\hat{\vect n}_{c\to\Omega}$
+to point from the conductor into $\Omega$. Since the field inside an ideal
+conductor vanishes,
+\begin{equation}
+\sigma=\varepsilon_0\vect E\cdot\hat{\vect n}_{c\to\Omega}.
+\end{equation}
+The relevant normals are
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+surface & location & $\hat{\vect n}_{c\to\Omega}$\\
+\midrule
+top cap & $z=b$ & $-\hat{\vect z}$\\
+bottom cap & $z=-b$ & $+\hat{\vect z}$\\
+wall & $r=a$ & $-\hat{\vect r}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus the top and bottom cap densities are equal:
+\begin{equation}
+\boxed{
+\sigma_{\mathrm{top}}(r)=\sigma_{\mathrm{bottom}}(r)
+=\varepsilon_0\sum_{n=1}^{\infty}
+\frac{2V}{aJ_1(\alpha_{0,n})}
+J_0\!\left(\frac{\alpha_{0,n}r}{a}\right)
+\tanh\!\left(\frac{\alpha_{0,n}b}{a}\right).}
+\end{equation}
+On the grounded wall,
+\begin{equation}
+\boxed{
+\sigma_{\mathrm{wall}}(z)
+=-\varepsilon_0\sum_{n=1}^{\infty}\frac{2V}{a}
+\frac{\cosh(\alpha_{0,n}z/a)}{\cosh(\alpha_{0,n}b/a)}.}
+\end{equation}
+For positive $V$, the cap charge is positive away from the ideal edge, while
+the grounded wall charge is negative.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{surface_charge_caps.png}
+\end{minipage}
+\begin{minipage}{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{surface_charge_wall.png}
+\end{minipage}
+\caption{Surface-charge evaluation with the nearest 2\% of each ideal edge
+omitted. For the caps, the field is sampled an inward distance $2a/N$ for
+$N=60$, an Abel-type regularization of the oscillatory boundary derivative.
+The edge limit is singular and is not numerically resolved.}
+\end{figure}
+
+\section{Numerical checks and limitations}
+
+The accompanying implementation uses SciPy's first positive zeros of $J_0$.
+Although the returned array is zero-based, the mathematical notation remains
+$\alpha_{0,1},\alpha_{0,2},\ldots$. Hyperbolic ratios are evaluated in scaled
+exponential form to prevent overflow.
+
+Directly differentiating a simply truncated series at $z=\pm b$ gives
+oscillatory cap-charge partial sums because the Dirichlet data are
+discontinuous at the rim. The numerical implementation therefore evaluates
+the cap-normal field a distance $2a/N$ inside the domain; this distance tends
+to zero as the retained mode count $N$ increases while damping unresolved
+high modes.
+
+Automated checks verify the grounded-wall boundary condition, cap agreement
+away from the corner, reflection symmetry, regularity at the axis, convergence
+at interior points, and agreement of the analytical field with centered
+finite differences. These checks do not remove the mathematical edge
+singularity. The model also assumes exact axisymmetry, ideal conductors, and a
+static field; it is a worked boundary-value problem rather than a general PDE
+solver.
+
+\vspace{0.5em}
+\noindent\textbf{Project context}\par\smallskip
+This computational study was completed by Abolfazl Mokhtari as coursework in
+mathematical physics. The corrected source code, tests, and reproduction
+instructions are maintained with the report.
+
+\end{document}
